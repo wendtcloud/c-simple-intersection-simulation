@@ -4,8 +4,7 @@
 #include "types.h"
 
 void clearScreen();
-void sleepMs(int milliseconds);
-void displayState(const Simulation& sim, int animFrame, const char* phaseNote);
+void displayState(const Simulation& sim, int animFrame, const char* phaseNote, int mode);
 void displaySummary(const Simulation& sim);
 
 #endif
