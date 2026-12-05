@@ -1,0 +1,3 @@
+Used ChatGPT to help implement any key catch in console with termios (terminal.cpp)
+Used ChatGPT for research on c-native functions for file handling
+Used ChatGPT for research on core data structure for the project (queue)
