@@ -1,45 +1,36 @@
-#include "terminal.h"
 #include <termios.h>
 #include <unistd.h>
 #include <sys/select.h>
 
 int waitMsOrKey(int milliseconds) {
     struct termios oldMode;
-    int isTerminal = isatty(STDIN_FILENO) && tcgetattr(STDIN_FILENO, &oldMode) == 0;
+    tcgetattr(STDIN_FILENO, &oldMode);
 
-    if (isTerminal) {
-        struct termios rawMode = oldMode;
-        rawMode.c_lflag &= ~(tcflag_t)(ICANON | ECHO);  // no Enter needed, no echo
-        rawMode.c_cc[VMIN] = 0;                          // read() does not block
-        rawMode.c_cc[VTIME] = 0;
-        tcsetattr(STDIN_FILENO, TCSANOW, &rawMode);
-    }
+    struct termios rawMode = oldMode;
+    rawMode.c_lflag &= ~(ICANON | ECHO);
+    tcsetattr(STDIN_FILENO, TCSANOW, &rawMode);
 
-    struct timeval timeout;
-    timeout.tv_sec = milliseconds / 1000;
-    timeout.tv_usec = (milliseconds % 1000) * 1000;
+    // Set up file descriptor set for stdin
+    fd_set readfds;
+    FD_ZERO(&readfds);
+    FD_SET(STDIN_FILENO, &readfds);
 
-    fd_set readSet;
-    FD_ZERO(&readSet);
-    if (isTerminal) FD_SET(STDIN_FILENO, &readSet);
+    // Set timeout
+    struct timeval tv;
+    tv.tv_sec = milliseconds / 1000;
+    tv.tv_usec = (milliseconds % 1000) * 1000;
 
-    // Returns when a key is available or the timeout expires.
-    int ready = select(isTerminal ? STDIN_FILENO + 1 : 0,
-                       isTerminal ? &readSet : NULL, NULL, NULL, &timeout);
+    // Sleep until input arrives OR timeout expires
+    int ready = select(STDIN_FILENO + 1, &readfds, nullptr, nullptr, &tv);
 
     int pressed = 0;
-    if (isTerminal && ready > 0) {
-        char discard[32];
-        while (read(STDIN_FILENO, discard, sizeof(discard)) > 0) {
+    if (ready > 0) {
+        char ch;
+        if (read(STDIN_FILENO, &ch, 1) > 0) {
+            pressed = 1;
         }
-        pressed = 1;
     }
 
-    if (isTerminal)
-        tcsetattr(STDIN_FILENO, TCSANOW, &oldMode);
-
+    tcsetattr(STDIN_FILENO, TCSANOW, &oldMode);
     return pressed;
 }
-
-#endif
-// g++ -Wall -Wextra -o intersection main.cpp simulation.cpp display.cpp terminal.cpp

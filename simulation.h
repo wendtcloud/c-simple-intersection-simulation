@@ -28,13 +28,7 @@ void updateMaxQueues(Simulation& sim);
 void serveVehicles(Simulation& sim);
 void finishSimulationStep(Simulation& sim);
 
-// Returns 1 if MAX_EVENTS cut the traffic short, otherwise 0.
 int generateRandomScenario(int seed, int steps, const int inletProb[INLET_COUNT],
                            int priorityProb, ScenarioEvent events[], int& eventCount);
-
-int saveSimulationState(const char fileName[], const Simulation& sim,
-                        const ScenarioEvent events[], int eventCount);
-int loadSimulationState(const char fileName[], Simulation& sim,
-                        ScenarioEvent events[], int& eventCount);
 
 #endif
